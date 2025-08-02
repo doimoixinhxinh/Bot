@@ -1,0 +1,70 @@
+-- LocalScript trong RuniUI
+local player = game.Players.LocalPlayer
+local toggleButton = script.Parent:WaitForChild("ToggleButton")
+local mainFrame = script.Parent:WaitForChild("MainFrame")
+
+local btnHoTro = mainFrame:WaitForChild("BtnHoTro")
+local btnHitboxCustom = mainFrame:WaitForChild("BtnHitboxCustom")
+local btnHitboxLegit = mainFrame:WaitForChild("BtnHitboxLegit")
+local sliderBox = mainFrame:WaitForChild("SliderBox")
+
+-- Toggle Menu
+toggleButton.MouseButton1Click:Connect(function()
+	mainFrame.Visible = not mainFrame.Visible
+end)
+
+-- Tính năng 1: HỖ TRỢ - Định vị người chơi
+btnHoTro.MouseButton1Click:Connect(function()
+	for _, target in pairs(game.Players:GetPlayers()) do
+		if target ~= player and target.Character and target.Character:FindFirstChild("Head") then
+			if not target.Character.Head:FindFirstChild("ESPLabel") then
+				local esp = Instance.new("BillboardGui", target.Character.Head)
+				esp.Name = "ESPLabel"
+				esp.Size = UDim2.new(0, 100, 0, 40)
+				esp.AlwaysOnTop = true
+
+				local label = Instance.new("TextLabel", esp)
+				label.Size = UDim2.new(1, 0, 1, 0)
+				label.BackgroundTransparency = 1
+				label.Text = target.Name
+				label.TextColor3 = Color3.new(1, 0, 0)
+				label.TextScaled = true
+			end
+		end
+	end
+end)
+
+-- Tính năng 2: CHIẾN ĐẤU - Tăng hitbox tùy chỉnh
+btnHitboxCustom.MouseButton1Click:Connect(function()
+	local size = tonumber(sliderBox.Text)
+	if size and size >= 1 and size <= 50 then
+		for _, target in pairs(game.Players:GetPlayers()) do
+			if target ~= player and target.Character then
+				local root = target.Character:FindFirstChild("HumanoidRootPart")
+				if root then
+					root.Size = Vector3.new(size, size, size)
+					root.Transparency = 0.5
+					root.Material = Enum.Material.Neon
+					root.Color = Color3.fromRGB(255, 0, 0)
+				end
+			end
+		end
+	else
+		warn("Giá trị không hợp lệ. Nhập số từ 1 đến 50.")
+	end
+end)
+
+-- Tính năng 3: LEGIT - Hitbox phạm vi 16
+btnHitboxLegit.MouseButton1Click:Connect(function()
+	for _, target in pairs(game.Players:GetPlayers()) do
+		if target ~= player and target.Character then
+			local root = target.Character:FindFirstChild("HumanoidRootPart")
+			if root then
+				root.Size = Vector3.new(16, 16, 16)
+				root.Transparency = 0.3
+				root.Material = Enum.Material.SmoothPlastic
+				root.Color = Color3.fromRGB(0, 255, 0)
+			end
+		end
+	end
+end)
